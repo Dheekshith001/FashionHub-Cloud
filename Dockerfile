@@ -1,6 +1,16 @@
-FROM tomcat:10.1
+FROM maven:3.9.9-eclipse-temurin-21 AS build
 
-COPY target/FashionHub.war /usr/local/tomcat/webapps/ROOT.war
+WORKDIR /app
+
+COPY pom.xml .
+
+COPY src ./src
+
+RUN mvn clean package -DskipTests
+
+FROM tomcat:10.1-jdk21-temurin
+
+COPY --from=build /app/target/FashionHub.war /usr/local/tomcat/webapps/ROOT.war
 
 EXPOSE 8080
 
